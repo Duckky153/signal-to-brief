@@ -37,8 +37,10 @@ let D = null;
 const groupClass = (g) => (g === "brief_ready" ? "g" : g === "needs_person" ? "a" : "");
 const SYSTEM = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
 const MARK = { worked: "Worked", not_a_fit: "Not a fit", looks_fine: "Looks fine", wrongly_skipped: "Wrongly skipped" };
-const TAG_SHOWN = { SAID: "QUOTED" };
-const WHO_SHOWN = { CODE: "NO AI", MODEL: "AI", "YOUR CLICK": "YOUR CHOICE" };
+const TAG_SHOWN = { SAID: "Quote", COUNTED: "Count" };
+const WHO_SHOWN = { "YOUR CLICK": "Your choice" };
+// tags are stored in capitals; they are shown in sentence case, with US and AI kept
+const sentence = (t) => cap(String(t || "").toLowerCase()).replace(/\bus\b/g, "US").replace(/\bai\b/gi, "AI");
 const DAY = 86400000;
 const daysBefore = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) - n * DAY).toISOString().slice(0, 10);
 
@@ -55,16 +57,23 @@ function signRole(d) {
 
 function render() {
   const { run } = D;
-  $("#eyebrow").textContent = `Public job postings · checked once, ${usDate(run.read_date)}`;
+  const c0 = counts();
+  $("#eyebrow").textContent = `Checked once, ${usDate(run.read_date)}`;
+  $("#headline").textContent = `${D.list.length} companies hiring for delivery, ${c0.brief_ready}\u00a0with a brief ready for a Nash rep.`;
   $("#sub").textContent =
-    `Nash's GTM Engineer posting describes a loop: “A signal comes in, an agent decides what to do with it, the rep gets the account ready to work…” ` +
-    `This is my small version of the first part: an AI reads up to ${D.rules.cap_roles_per_company} job postings per company and code does the rest. A new delivery job posting is only a hint, so the facts in each brief are quotes and counts.`;
+    `My small version of the first step in Nash's GTM loop, “a signal comes in”: an AI reads up to ${D.rules.cap_roles_per_company} job postings per company and code does the rest. ` +
+    `A posting is only a hint, so every fact in a brief is a quote or a count.`;
   const h = D.scores.headline;
   if (h) {
     const wrong = h.missed + h.alarms, ruleWrong = h.rule.missed + h.rule.alarms;
-    $("#proof").textContent = `The AI matched an AI-written answer key on ${h.match} of ${h.n} postings from ${h.companies} companies, was unsure on ` +
-      (wrong ? `${h.unsure}, and got ${wrong} wrong. ` : `the other ${h.unsure}, and got none wrong. `) + `A simple title rule matched ${h.rule.match} and got ${ruleWrong} wrong. The test cost ${h.cost}.`;
+    $("#proof").textContent = `Against an answer key written by other AI assistants, the AI matched ${h.match} of the ${h.n} postings it was scored on ` +
+      `(${h.companies} companies), was unsure on ${h.unsure} and wrong on ${wrong}. A job-title-only rule matched ${h.rule.match} and was wrong on ${ruleWrong}. Test cost: ${h.cost}.`;
     $("#proof").hidden = false;
+    // on a phone the four counts come before the test result
+    if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches && !$("#proof").classList.contains("moved")) {
+      $("#proof").classList.add("moved");
+      $("main").insertBefore($("#proof"), $("#board"));
+    }
   }
   if (D.answers.source !== "model") {
     const p = $("#preview");
@@ -80,9 +89,9 @@ function renderOverview() {
   const c = counts();
   const w = D.wording;
   const card = (g, cls, dot) => `<button class="ov ${cls}" type="button" id="tab-${g}" aria-pressed="${state.tab === g}" aria-controls="board" data-g="${g}">
-      <span class="label"><span class="dot ${dot}"></span>${esc(w.groups[g])}</span><span class="num">${c[g]}</span><span class="what detail">${state.tab === g ? "Shown below" : "Show this list"}</span></button>`;
+      <span class="label"><span class="dot ${dot}"></span>${esc(w.groups[g])}</span><span class="num">${c[g]}</span><span class="what detail">${state.tab === g ? "Shown below" : `Show these ${c[g]}`}</span></button>`;
   $("#overview").innerHTML =
-    `<div class="ov static"><span class="label">Companies</span><span class="num">${D.list.length}</span><span class="what detail">with a delivery word in a job title, out of ${D.run.boards_listed} job boards</span></div>` +
+    `<div class="ov static"><span class="label">Companies</span><span class="num">${D.list.length}</span><span class="what detail">with a delivery word in a job title, from ${D.run.boards_listed} company job boards</span></div>` +
     card("brief_ready", "", "g") + card("needs_person", c.needs_person ? "amber" : "", "a") + card("skipped", "", "n");
   $("#overview").querySelectorAll("button.ov").forEach((b) => b.addEventListener("click", () => {
     state.tab = b.dataset.g; renderOverview(); renderRows(); $(`#tab-${state.tab}`).focus();
@@ -108,7 +117,7 @@ function renderRows() {
     const chip = d.decision.group === "brief_ready" && d.decision.ready[0] ? `New · ${KIND_WORDS[d.decision.ready[0].ans.kind] || ""}` : w.tags[d.decision.reason.code];
     return `${head}<button class="row" type="button" data-id="${esc(a.id)}" aria-label="${esc(`${a.company}: ${r.title.trim()}. ${chip}. Open the brief`)}">
       <span><span class="company">${esc(a.company)}</span><span class="detail block">${esc(a.market)}</span></span>
-      <span><span class="tagline"><span class="tag ${cl}">${esc(chip)}</span>${mine}</span>
+      <span><span class="tagline"><span class="tag ${cl}">${esc(sentence(chip))}</span>${mine}</span>
         <span class="headline block">${esc(r.title)}</span>
         <span class="detail block">${esc(d.decision.reason.short || d.decision.reason.text)}</span></span>
       <span class="open" aria-hidden="true">Open →</span>
@@ -121,11 +130,13 @@ function renderTested() {
   const s = D.scores;
   const companies = (n) => `${n} compan${n === 1 ? "y" : "ies"}`;
   const countCells = (x) => String(x).split(" · ").map((p) => `<span class="c">${esc(p)}</span>`).join("");
-  const na = '<span class="detail">cannot pick a line</span>';
+  const na = '<span class="detail" aria-label="cannot pick a line">—</span>';
   const lab = (r) => `<th class="q" scope="row"><span class="strong">${esc(r.label)}</span><span class="detail block">${esc(r.note || "")}${r.shows_little ? " Most postings are a yes, so even always saying yes scores well here." : ""}</span></th>`;
   $("#score-title").textContent = "Scored against an answer key";
-  $("#score-caption").textContent = `${s.set_size} postings from ${companies(s.set_companies)}. AI assistants wrote the answer key from fixed rules before the run and never saw the model's answers. ` +
-    `Neither baseline uses AI: one reads only the job title and department, the other always gives the most common answer.`;
+  const hn = s.headline ? s.headline.n : s.set_size;
+  $("#score-caption").textContent = `${s.set_size} postings from ${companies(s.set_companies)}${hn !== s.set_size ? ` (${hn} scored on the first question)` : ""}. ` +
+    `AI assistants wrote the answer key from fixed rules before the run and never saw the model's answers. ` +
+    `Neither comparison uses AI: one reads only the job title and department, the other always gives the most common answer.`;
   $("#score").innerHTML = `<thead><tr><th class="q" scope="col">Question</th><th scope="col">The AI model</th><th scope="col">The title rule</th><th scope="col">Always the common answer</th></tr></thead><tbody>${
     s.rows.filter((r) => !r.span).map((r) =>
       `<tr>${lab(r)}<td class="num">${countCells(r.model)}</td><td class="num">${r.rule == null ? na : countCells(r.rule)}</td><td class="num">${r.common == null ? na : countCells(r.common)}</td></tr>`).join("")
@@ -179,16 +190,18 @@ function renderTested() {
     }
     if (open) rest += "</ol>";
     const others = changes.length - top.length;
-    folds.push({ title: `Changes after the rules were frozen (${changes.length})`, html:
+    // the page lists the changes that moved a score; every change, with its reason, is in the public log
+    folds.push({ title: `Changes after the rules were frozen: ${top.length} moved a score (all ${changes.length} on GitHub)`, html:
       `<p>${top.length} of the ${changes.length} changes moved a score or a company:</p><ol>${top.join("")}</ol>` +
-      `<details class="inner"><summary>The other ${others}, none of which moved a score or group</summary>${rest}</details>` +
-      (L.reworded ? `<p class="detail">${esc(L.reworded)}</p>` : "") +
-      `<p class="detail">Only my unpublished history can show the freeze came before the test. The full log is <a href="${CODE_URL}/blob/main/site/data/lock.json" target="_blank" rel="noopener">site/data/lock.json on GitHub ↗</a>.</p>` });
+      `<p class="detail">The other ${others} moved no score or group; each is in the full log, <a href="${CODE_URL}/blob/main/site/data/lock.json" target="_blank" rel="noopener">site/data/lock.json on GitHub ↗</a>. ` +
+      `Only my private history can prove the freeze came before the test.</p>` });
   }
-  $("#folds").innerHTML = folds.map((f) => `<details><summary>${esc(f.title)}</summary>${f.html}</details>`).join("");
+  // the tag names inside the folds read as they do in the rows (sentence case)
+  const tagCase = (h) => Object.values(D.wording.tags).reduce((acc, t) => acc.split(t).join(sentence(t)), h);
+  $("#folds").innerHTML = folds.map((f) => `<details><summary>${esc(f.title)}</summary>${tagCase(f.html)}</details>`).join("");
   const run = D.run;
   $("#runline").innerHTML = [s.run_line_model, `checked ${usDate(run.read_date)}`, `${run.postings_read.toLocaleString("en-US")} postings on ${run.boards_answered} boards`,
-    `${run.role_texts_read} read by the AI`, s.run_line_cost, `data fingerprint ${String(run.snapshot_checksum || "").slice(0, 12)}`].map((x, i, all) => `<span class="seg">${esc(x)}${i < all.length - 1 ? " ·" : ""}</span>`).join(" ");
+    `${run.role_texts_read} read by the AI`, s.run_line_cost].map((x, i, all) => `<span class="seg">${esc(x)}${i < all.length - 1 ? " ·" : ""}</span>`).join(" ");
 }
 
 function openPanel(id) {
@@ -233,8 +246,9 @@ function drawPanel(d, flash, focusSel, flashAt) {
   const click = state.clicks[a.id];
   const boards = a.boards.filter((x) => x.shown).map((x) => `<a href="${esc(x.board_url)}" target="_blank" rel="noopener">Job board (${esc(SYSTEM[x.system] || x.system)}) ↗</a>`).join(" · ");
   const facts = b.lines.map((l) => {
-    const tags = `<span class="tag ${l.old ? "a" : ""}">${esc(TAG_SHOWN[l.tag] || l.tag)}</span>${l.ai ? ' <span class="tag">AI pick</span>' : ""}${l.old ? ' <span class="tag a">Old</span>' : ""}`;
-    const text = `<span class="fact-text">${esc(l.fact)}</span>`;
+    const unknown = l.tag === "NOT KNOWN";
+    const tags = unknown ? "" : `<span class="tag ${l.old ? "a" : ""}">${esc(TAG_SHOWN[l.tag] || sentence(l.tag))}</span>${l.old ? ' <span class="tag a">Old</span>' : ""}`;
+    const text = `<span class="fact-text">${esc(unknown ? "Not known: " + l.fact.charAt(0).toLowerCase() + l.fact.slice(1) : l.fact)}</span>`;
     const job = l.job || r.title.trim();
     // A leading list bullet is a mark of the posting's layout, not a word; it is not shown.
     const quote = l.quote
@@ -270,13 +284,13 @@ function drawPanel(d, flash, focusSel, flashAt) {
     </div>
     <div class="panel-body">
       <section>
-        <span class="tag ${cl}">${esc(w.tags[d.decision.reason.code])}</span>
+        <span class="tag ${cl}">${esc(sentence(w.tags[d.decision.reason.code]))}</span>
         <div class="reason-box"><span class="strong">${esc(r.title)}</span>${esc(d.decision.reason.text)}</div>
         ${b.notes && b.notes.fits ? `<p class="fits"><span class="strong">${esc(w.notes.fits_label)}:</span> ${esc(b.notes.fits)}</p>` : ""}
       </section>
-      <section><h3 class="label">The brief</h3>
-        <p class="detail">Ages as of ${esc(usDate(D.run.read_date))}. Dates are the job board's own.</p>${facts}</section>
       ${notes}
+      <section><h3 class="label">The brief</h3>
+        <p class="detail">Dates from the job board, as of ${esc(usDate(D.run.read_date))}.</p>${facts}</section>
       <section><h3 class="label">Your call</h3>
         <div class="actions">${actions.map(([k, label]) => `<button class="btn btn-small" type="button" data-act="${k}" aria-pressed="${click && click.mark === k ? "true" : "false"}" data-label="${esc(label.replace("...", "").replace(", because", ""))}">${esc(label)}</button>`).join("")}</div>
         <div id="reasons" hidden><p class="detail why">Why?</p><div class="reasons">${reasons.map((x) => `<button class="btn btn-small" type="button" data-reason="${esc(x)}">${esc(cap(x))}</button>`).join("")}</div></div>
@@ -284,7 +298,7 @@ function drawPanel(d, flash, focusSel, flashAt) {
       </section>
       <section><details class="decided"${decidedOpen ? " open" : ""}><summary>How this was decided</summary>
         ${d.decision.ready.length ? `<p>New jobs the AI read as delivery, dispatch or fleet work: ${d.decision.ready.map((x) => `${esc(x.title.trim())} (${esc(KIND_WORDS[x.ans.kind] || "")})`).join("; ")}.</p>` : ""}
-        <ol class="steps">${steps.map((s) => `<li><span>${esc(s.text)}</span><span class="tag">${esc(WHO_SHOWN[s.who] || s.who)}</span></li>`).join("")}</ol>
+        <ol class="steps">${steps.map((s) => `<li><span>${esc(s.text)}</span>${WHO_SHOWN[s.who] ? `<span class="tag">${esc(WHO_SHOWN[s.who])}</span>` : ""}</li>`).join("")}</ol>
       </details></section>
     </div>`;
   wirePanel(d, b);

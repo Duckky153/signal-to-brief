@@ -36,12 +36,12 @@
     "NO_DELIVERY_OPERATION_SHOWN": "The postings the AI read don't show the company running delivery, fleet or field work, itself or through carriers it manages.",
     "OLDER_COPIES_OPEN": "[k] delivery jobs have new postings, but each was first posted at the company more than 90 days ago, so they count as reposts.",
     "SEASONAL": "The only new delivery jobs say seasonal or temporary.",
-    "OUTSIDE_US": "None of the delivery jobs read is in the US, or the location couldn't be read.",
+    "OUTSIDE_US": "None of the delivery jobs the AI read is in the US, or the location couldn't be read.",
     "OPEN_A_WHILE": "The newest posting for a job the AI read as delivery work is [nd] old.",
     "NOTHING_NEW": "The newest posting for a job the AI read as delivery work is [nd] old.",
     "NOTHING_NEW_UNREAD": "The newest posting with a delivery word in its title is [nd] old.",
     "NONE_QUALIFY": "Each new delivery job here is outside the US, seasonal, an old job reposted, or one the AI did not read as delivery work at this company.",
-    "BRIEF_READY_LEADER": "Leadership role, [label] [nd] ago.",
+    "BRIEF_READY_LEADER": "New leadership role (60-day window), [label] [nd] ago.",
     "BRIEF_READY_REPOST": "Newest posting [md] ago; [label] [nd] ago.",
     "PLACE_UNCLEAR": "The AI read this as delivery work, but the only location given is \"[place]\", so it may not be a US job. A person checks.",
     "MORE_READY": "[n] other new job[s] [v] the same checks.",
@@ -49,7 +49,7 @@
   },
   "brief": {
     "runs_operation": "Proof they run delivery or field work, picked by the AI from [lead]:",
-    "roles": "[n] delivery job posting[ns] [where]: [r] different job[rs] in [p] location[ps].",
+    "roles": "[n] delivery job posting[ns] [where]: [r] job[rs] in [p] location[ps].",
     "new_roles": "New jobs: [k] of [r] (posted in the last 30 days, or 60 for a leadership role).",
     "old_role": "[title]: newest posting is [nd] old.",
     "set_apart": "[n] delivery job postings on this board are for a second business that does different work. Left out.",
@@ -134,11 +134,11 @@
   "steps": {
     "signal": "Read [boards] on [d]: [n] posting[ns] with a delivery word in the title.",
     "signal_set_apart": "Read [boards] on [d]: [n] postings with a delivery word in the title; [a] of them are for a second business and are left out.",
-    "read_model": "The AI answered the 2 questions about [k] of them.",
-    "read_model_one": "The AI answered the 2 questions about it.",
+    "read_model": "The AI answered 2 questions about [k] of them.",
+    "read_model_one": "The AI answered 2 questions about it.",
     "read_key": "The answer key stands in for the AI here: 2 questions about [k] of them.",
     "checked": "Counted [r] job[rs], with [its] dates, places and reposts.",
-    "decided": "Sorted by step [rule] of the sorting list in How it was tested."
+    "decided": "Sorting rule [rule] (see How it was tested)."
   },
   "unsure_what": {
     "q1": "whether this company runs deliveries or field work, itself or through carriers it manages",
@@ -151,8 +151,8 @@
   },
   "reasons_short": {
     "BRIEF_READY": "[Label] [nd] ago.",
-    "BRIEF_READY_LEADER": "Leadership role, [label] [nd] ago.",
-    "BRIEF_READY_REPOST": "[Label] [nd] ago; newest posting [md] ago.",
+    "BRIEF_READY_LEADER": "New leadership role (60-day window), [label] [nd] ago.",
+    "BRIEF_READY_REPOST": "Newest posting [md] ago; [label] [nd] ago.",
     "DATES_CLUSTERED": "[count] dates on this board fall within 14 days of each other.",
     "NOT_READ": "A posting couldn't be read.",
     "MODEL_UNSURE": "The AI wasn't sure [ws].",
@@ -162,7 +162,7 @@
     "NO_DELIVERY_OPERATION_SHOWN": "The postings don't show it running deliveries.",
     "OLDER_COPIES_OPEN": "Reposts of jobs first posted over 90 days ago.",
     "SEASONAL": "The only new delivery jobs are seasonal.",
-    "OUTSIDE_US": "None of the delivery jobs read is in the US.",
+    "OUTSIDE_US": "None of the delivery jobs the AI read is in the US.",
     "OPEN_A_WHILE": "Newest delivery posting is [nd] old.",
     "NOTHING_NEW": "Newest delivery posting is [nd] old.",
     "NOTHING_NEW_UNREAD": "Newest delivery-word posting is [nd] old.",

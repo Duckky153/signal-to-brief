@@ -241,3 +241,15 @@ body.panel-open { overflow: hidden; }
   .topbar .byline { min-width: 0; }
   .runline .seg { white-space: normal; }
 }
+
+/* readability pass, 2026-12-01: heavier small text, calmer labels, shorter lines */
+body { font-weight: 400; }
+.detail { font-size: 15px; font-weight: 400; }
+.label, .eyebrow, .section-eyebrow, .score th { font-size: 13px; letter-spacing: 0.06em; }
+.tag { font-family: var(--sans); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.row .open, .notes dt, .quote .src { font-size: 15px; }
+.plain, section.tested > .soft, details > :not(summary) { max-width: 640px; }
+.sub { max-width: 640px; }
+.runline { font-family: var(--sans); font-size: 13px; letter-spacing: 0; }
+.proof.moved { text-align: left; margin: 18px 0 8px; }
+@media (max-width: 760px) { .panel-head h2 { font-size: 22px; } }
