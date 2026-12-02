@@ -58,22 +58,18 @@ function signRole(d) {
 function render() {
   const { run } = D;
   const c0 = counts();
-  $("#eyebrow").textContent = `Checked once, ${usDate(run.read_date)}`;
+
   $("#headline").textContent = `${D.list.length} companies hiring for delivery, ${c0.brief_ready}\u00a0with a brief ready for a Nash rep.`;
-  $("#sub").textContent =
-    `My small version of the first step in Nash's GTM loop, “a signal comes in”: an AI reads up to ${D.rules.cap_roles_per_company} job postings per company and code does the rest. ` +
-    `A posting is only a hint, so every fact in a brief is a quote or a count.`;
+  const h0 = D.scores.headline;
+  $("#sub").textContent = h0 && h0.missed + h0.alarms === 0
+    ? "An AI read some of each company's delivery job postings; checked against an answer key, it was never wrong and said when it wasn't sure."
+    : "An AI read each company's job postings, and code built each brief from quotes and counts.";
   const h = D.scores.headline;
   if (h) {
     const wrong = h.missed + h.alarms, ruleWrong = h.rule.missed + h.rule.alarms;
-    $("#proof").textContent = `Against an answer key written by other AI assistants, the AI matched ${h.match} of the ${h.n} postings it was scored on ` +
+    $("#proof").textContent = `The AI read up to ${D.rules.cap_roles_per_company} job postings per company. Against an answer key written by other AI assistants, it matched ${h.match} of the ${h.n} postings it was scored on ` +
       `(${h.companies} companies), was unsure on ${h.unsure} and wrong on ${wrong}. A job-title-only rule matched ${h.rule.match} and was wrong on ${ruleWrong}. Test cost: ${h.cost}.`;
     $("#proof").hidden = false;
-    // on a phone the four counts come before the test result
-    if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches && !$("#proof").classList.contains("moved")) {
-      $("#proof").classList.add("moved");
-      $("main").insertBefore($("#proof"), $("#board"));
-    }
   }
   if (D.answers.source !== "model") {
     const p = $("#preview");
@@ -88,10 +84,8 @@ function render() {
 function renderOverview() {
   const c = counts();
   const w = D.wording;
-  const card = (g, cls, dot) => `<button class="ov ${cls}" type="button" id="tab-${g}" aria-pressed="${state.tab === g}" aria-controls="board" data-g="${g}">
-      <span class="label"><span class="dot ${dot}"></span>${esc(w.groups[g])}</span><span class="num">${c[g]}</span><span class="what detail">${state.tab === g ? "Shown below" : `Show these ${c[g]}`}</span></button>`;
+  const card = (g, cls, dot) => `<button class="ov ${cls}" type="button" id="tab-${g}" aria-pressed="${state.tab === g}" aria-controls="board" data-g="${g}" aria-label="${esc(`${w.groups[g]}: ${c[g]}`)}">${esc(w.groups[g])}</button>`;
   $("#overview").innerHTML =
-    `<div class="ov static"><span class="label">Companies</span><span class="num">${D.list.length}</span><span class="what detail">with a delivery word in a job title, from ${D.run.boards_listed} company job boards</span></div>` +
     card("brief_ready", "", "g") + card("needs_person", c.needs_person ? "amber" : "", "a") + card("skipped", "", "n");
   $("#overview").querySelectorAll("button.ov").forEach((b) => b.addEventListener("click", () => {
     state.tab = b.dataset.g; renderOverview(); renderRows(); $(`#tab-${state.tab}`).focus();
@@ -107,7 +101,7 @@ function renderRows() {
   const notDelivery = new Set(["READ_AS_OTHER_WORK", "NO_DELIVERY_OPERATION_SHOWN", "NONE_QUALIFY"]);
   if (state.tab === "skipped") rows.sort((x, y) => notDelivery.has(x.decision.reason.code) - notDelivery.has(y.decision.reason.code));
   let lastPart = null;
-  $("#rows").innerHTML = rows.map((d) => {
+  $("#rows").innerHTML = `<div class="row rowhead" aria-hidden="true"><span>Company</span><span>Job opening</span><span>Why it is here</span><span class="bh">Brief</span></div>` + rows.map((d) => {
     const part = state.tab === "skipped" ? (notDelivery.has(d.decision.reason.code) ? w.skipped_parts.not_delivery : w.skipped_parts.runs_deliveries) : null;
     const head = part && part !== lastPart ? `<p class="label part">${esc(part)}</p>` : "";
     lastPart = part;
@@ -116,10 +110,9 @@ function renderRows() {
     const mine = click ? `<span class="tag mine">You: ${esc(click.label || MARK[click.mark] || "your call")}</span>` : "";
     const chip = d.decision.group === "brief_ready" && d.decision.ready[0] ? `New · ${KIND_WORDS[d.decision.ready[0].ans.kind] || ""}` : w.tags[d.decision.reason.code];
     return `${head}<button class="row" type="button" data-id="${esc(a.id)}" aria-label="${esc(`${a.company}: ${r.title.trim()}. ${chip}. Open the brief`)}">
-      <span><span class="company">${esc(a.company)}</span><span class="detail block">${esc(a.market)}</span></span>
-      <span><span class="tagline"><span class="tag ${cl}">${esc(sentence(chip))}</span>${mine}</span>
-        <span class="headline block">${esc(r.title)}</span>
-        <span class="detail block">${esc(d.decision.reason.short || d.decision.reason.text)}</span></span>
+      <span class="company">${esc(a.company)}</span>
+      <span class="headline">${esc(r.title)}</span>
+      <span class="why">${esc(d.decision.reason.short || d.decision.reason.text)}${mine ? " " + mine : ""}</span>
       <span class="open" aria-hidden="true">Open →</span>
     </button>`;
   }).join("") || `<p class="detail">No accounts in this group.</p>`;
@@ -236,7 +229,7 @@ function closePanel(fromHistory) {
   state.pushed = false;
   const row = id && document.querySelector(`#rows .row[data-id="${CSS.escape(id)}"]`);
   const opener = state.lastFocus && document.contains(state.lastFocus) ? state.lastFocus : null;
-  (opener && opener.id === "open-first" ? opener : row || opener || $("#open-first")).focus({ preventScroll: opener && opener.id === "open-first" });
+  (opener && opener.id === "open-first" ? opener : row || opener || $("#board")).focus({ preventScroll: opener && opener.id === "open-first" });
 }
 
 function drawPanel(d, flash, focusSel, flashAt) {
@@ -419,7 +412,7 @@ async function main() {
     $("#tested").scrollIntoView({ behavior: SMOOTH() });
     $("#score-title").focus({ preventScroll: true });
   });
-  $("#open-first").addEventListener("click", () => {
+  if ($("#open-first")) $("#open-first").addEventListener("click", () => {
     const first = D.list.find((d) => d.decision.group === "brief_ready") || D.list[0];
     if (first) { state.tab = first.decision.group; renderOverview(); renderRows(); openPanel(first.account.id); }
   });

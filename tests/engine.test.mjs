@@ -297,7 +297,7 @@ test("a Brief ready reason says which date it is about: one posting, a job poste
   const again = role({ age: 2, newest_age: 2, oldest_age: 46 });
   assert.match(decide(account([again]), { [again.posting_id]: sure("yes", "field_technician") }, rules, wording).reason.text, /^Newest posting 2 days ago; first published 46 days ago\./);
   const lead = role({ title: "Director of Home Delivery", age: 43, newest_age: 43, oldest_age: 43 });
-  assert.match(decide(account([lead]), { [lead.posting_id]: sure("yes", "delivery_operations_management") }, rules, wording).reason.text, /^New leadership role \(60-day window\), first published 43 days ago\.$/);
+  assert.match(decide(account([lead]), { [lead.posting_id]: sure("yes", "delivery_operations_management") }, rules, wording).reason.text, /^New leadership role \(counts as new for 60 days\), first published 43 days ago\.$/);
 });
 
 test("the count line counts jobs new by the same rule as the decision: 30 days, or 60 for a leadership role", () => {

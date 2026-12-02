@@ -17,32 +17,25 @@
 <body>
 <header class="topbar">
   <span class="name">Signal to Brief</span>
+  <nav class="toplinks"><a href="#tested">How it was tested</a><a href="https://github.com/Duckky153/signal-to-brief" target="_blank" rel="noopener">Code ↗</a></nav>
 </header>
 
 <section class="hero">
-  <p class="eyebrow" id="eyebrow">Public job postings</p>
   <h1 id="headline">Companies hiring for delivery, with a brief for a Nash rep.</h1>
   <p class="sub" id="sub"></p>
-  <p class="proof" id="proof" hidden></p>
-  <div class="ctas">
-    <button class="btn btn-accent" id="open-first" type="button">Open the first brief →</button>
-    <a class="btn" href="#tested">How it was tested</a>
-    <a class="btn" href="https://github.com/Duckky153/signal-to-brief" target="_blank" rel="noopener">The code on GitHub ↗</a>
-  </div>
   <span class="preview" id="preview" hidden></span>
 </section>
 
 <main>
-  <div class="overview" role="group" id="overview" aria-label="Groups"></div>
-
   <div class="board" id="board">
-    <div class="board-head"><h2 id="board-title"></h2><span class="detail" id="board-meaning"></span></div>
+    <div class="board-head"><h2 id="board-title" class="vh"></h2><div class="overview" role="group" id="overview" aria-label="Groups"></div><span id="board-meaning" class="vh"></span></div>
     <div class="rows" id="rows"></div>
   </div>
 
   <section class="tested" id="tested">
     <p class="section-eyebrow">How it was tested</p>
     <h2 id="score-title" tabindex="-1"></h2>
+    <p class="proof" id="proof" hidden></p>
     <p class="soft" id="score-caption"></p>
     <div class="score-wrap"><table class="score" id="score" aria-labelledby="score-title"></table></div>
     <div class="plain" id="plain"></div>

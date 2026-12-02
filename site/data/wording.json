@@ -41,7 +41,7 @@
     "NOTHING_NEW": "The newest posting for a job the AI read as delivery work is [nd] old.",
     "NOTHING_NEW_UNREAD": "The newest posting with a delivery word in its title is [nd] old.",
     "NONE_QUALIFY": "Each new delivery job here is outside the US, seasonal, an old job reposted, or one the AI did not read as delivery work at this company.",
-    "BRIEF_READY_LEADER": "New leadership role (60-day window), [label] [nd] ago.",
+    "BRIEF_READY_LEADER": "New leadership role (counts as new for 60 days), [label] [nd] ago.",
     "BRIEF_READY_REPOST": "Newest posting [md] ago; [label] [nd] ago.",
     "PLACE_UNCLEAR": "The AI read this as delivery work, but the only location given is \"[place]\", so it may not be a US job. A person checks.",
     "MORE_READY": "[n] other new job[s] [v] the same checks.",
@@ -151,7 +151,7 @@
   },
   "reasons_short": {
     "BRIEF_READY": "[Label] [nd] ago.",
-    "BRIEF_READY_LEADER": "New leadership role (60-day window), [label] [nd] ago.",
+    "BRIEF_READY_LEADER": "New leadership role (counts as new for 60 days), [label] [nd] ago.",
     "BRIEF_READY_REPOST": "Newest posting [md] ago; [label] [nd] ago.",
     "DATES_CLUSTERED": "[count] dates on this board fall within 14 days of each other.",
     "NOT_READ": "A posting couldn't be read.",
