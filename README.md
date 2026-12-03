@@ -6,9 +6,9 @@ Signal to Brief turns a company's new delivery hiring into a short brief for a s
 - **Needs a person:** something is unclear, and the row says what. For example, the AI was unsure, a job's place says only "Remote", or four in five dates on the board are no more than 14 days apart.
 - **Skipped:** the rule that ruled it out, such as "nothing new" or "read as other work".
 
-Nash's GTM Engineer posting describes a loop where a signal comes in, something decides what to do with it, and the rep gets the account ready to work. This is my small version of the first part of that loop, on one kind of signal. It does not learn from outcomes.
+It is a small tool for one step of outbound sales, from a hiring signal to a brief for the rep. It does not learn from outcomes.
 
-I made this to apply for Nash's GTM Engineer role. It is an unofficial prototype and is not affiliated with Nash. The companies, job titles, places, dates and quoted lines are real, from public job postings. One check of 71 boards on 11/21/2026 made the page's data; the boards were also read while I made the list and tested the rules. I left out the companies I could find that Nash names in public. For the 21 companies shown, who owns each was also looked up; none is owned by one of those companies (five owners could not be fully confirmed, and for the 1-800-GOT-JUNK board only the brand's owner was looked up, not the franchise group that runs it).
+The companies, job titles, places, dates and quoted lines are real, from public job postings. One check of 71 boards on 11/21/2026 made the page's data; the boards were also read while I made the list and tested the rules. I left out the companies I could find that Nash names in public. For the 21 companies shown, who owns each was also looked up; none is owned by one of those companies (five owners could not be fully confirmed, and for the 1-800-GOT-JUNK board only the brand's owner was looked up, not the franchise group that runs it).
 
 **The page:** https://duckky153.github.io/signal-to-brief/
 
@@ -42,7 +42,7 @@ It picks from fixed answers with a probability for each. It writes no text. An a
 
 Everything that decides is plain code: the title words, the dates, which postings are copies of the same job, the group and the order. The lines naming tools and who a job reports to are also found by plain code, from a fixed word list. The page never calls the model. It reads the saved answers.
 
-What the AI adds, honestly: with the title rule's yes or no in place of the AI's answers, 20 of the 21 companies land in the same group, and for the one that differs, Natera, the title rule sorts it the way the answer key does. The AI's part is the proof and the doubt: it picked a line the answer key counts as proof on 70 of 72 postings, which a title rule cannot do, and it says unsure instead of guessing.
+With the title rule's yes or no in place of the AI's answers, 20 of the 21 companies land in the same group, and for the one that differs, Natera, the title rule sorts it the way the answer key does. What the AI adds is the proof line and knowing when it is unsure. It picked a line the answer key counts as proof on 70 of 72 postings, which a title rule cannot do, and it says unsure instead of guessing.
 
 ## Two versions
 
