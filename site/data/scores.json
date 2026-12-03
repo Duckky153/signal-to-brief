@@ -72,7 +72,7 @@
  "plain": [
   "78 postings is a small set, so I left these as counts. I chose the companies and the title words.",
   "Not tested: whether delivery hiring leads to buying. Only won and lost deals can test that.",
-  "With real reps, I'd track meetings per brief and cost per account worked, and use their Worked it and Not a fit clicks to tune the rules."
+  "With real reps, I'd track meetings per brief, and use their Worked it and Not a fit clicks to tune the rules."
  ],
  "split": {
   "overlap": 53,

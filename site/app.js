@@ -59,10 +59,10 @@ function render() {
   const { run } = D;
   const c0 = counts();
 
-  $("#headline").textContent = `${D.list.length} companies hiring for delivery, ${c0.brief_ready}\u00a0with a brief ready for a Nash rep.`;
+  $("#headline").textContent = `${D.list.length} companies with a delivery\u2011type job title, ${c0.brief_ready}\u00a0with a brief ready for a Nash rep.`;
   const h0 = D.scores.headline;
   $("#sub").textContent = h0 && h0.missed + h0.alarms === 0
-    ? "An AI read some of each company's delivery job postings; checked against an answer key, it was never wrong and said when it wasn't sure."
+    ? `An AI read some of each company's delivery job postings. Against an answer key on ${h0.n} of them, it was wrong on none and unsure on ${h0.unsure}.`
     : "An AI read each company's job postings, and code built each brief from quotes and counts.";
   const h = D.scores.headline;
   if (h) {
@@ -144,7 +144,7 @@ function renderTested() {
     : ` The ${one ? "one that moves" : "ones that move"}: ${names}.`;
   const adds = D.baseSame == null || !q ? "" :
     `<p class="strong-line">If the title rule did the sorting, ${D.baseSame} of ${D.list.length} companies would end up where they are.${esc(diffLine)}</p>` +
-    `<p class="strong-line">The AI's main gain is the quote: a good proof line on ${q.good} of ${q.n} postings. Under ${Math.round(DEFAULT_THRESHOLDS.q1 * 100)} percent sure, it says so instead of guessing.</p>`;
+    `<p class="strong-line">The AI's main gain is the quote: a good proof line on ${q.good} of ${q.n} scored postings where the key lists proof lines. Under ${Math.round(DEFAULT_THRESHOLDS.q1 * 100)} percent sure, it says so instead of guessing.</p>`;
   const split = s.split ? `<p>${esc(s.split.note)}</p><div class="score-wrap small"><table class="score"><thead><tr><th class="q" scope="col">Postings</th><th scope="col">The AI model</th><th scope="col">The title rule</th></tr></thead><tbody>${
     s.split.rows.map((r) => `<tr><th class="q" scope="row"><span class="strong">${esc(r.label)}</span></th><td class="num">${countCells(r.model)}</td><td class="num">${countCells(r.rule)}</td></tr>`).join("")}</tbody></table></div>` : "";
   $("#plain").innerHTML = adds + s.plain.map((p) => `<p>${esc(p)}</p>`).join("");

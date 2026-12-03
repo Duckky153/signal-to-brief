@@ -44,7 +44,8 @@
   "One line under the test table reworded. No score changed.",
   "Plain words in the briefs and rows: the code picks the natural sentence and names what the AI read a job as. No company changed group.",
   "Plain words in the test section. No score changed.",
-  "On boards with bunched dates, the new-jobs line says it rests on those dates. No company changed group."
+  "On boards with bunched dates, the new-jobs line says it rests on those dates. No company changed group.",
+  "The line on what I'd track with real reps no longer repeats a phrase from Nash's own posting. No company changed group and no score moved."
  ],
  "versions": {
   "2": "Version 2 reads logistics, transportation, routing and field technician jobs, counts delivery through carriers the company manages, gives leadership roles 60 days, and sends an unsure answer to a person only when the job could still qualify."

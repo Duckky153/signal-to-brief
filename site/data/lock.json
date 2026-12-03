@@ -693,6 +693,19 @@
    "reason": "Plain words, after the reviewer's confirmation: on a board whose dates are bunched together the new-jobs line says it rests on the board's dates; 'its' or 'their' and 'it' or 'them' by count.",
    "moved": "No group or score moved.",
    "previous": "7b4c64694b0da4816c31d6fda2914475a12a76601bd1d052b3f9a4a13c4c925b"
+  },
+  {
+   "kind": "change",
+   "date": "2026-12-02T21:53:26",
+   "files": {
+    "score.mjs": {
+     "sha256": "884cbe4b2e41318d43ed200d106f645fff48fc002d1d3eec74335c09b556088c",
+     "before": "b816a4ccddc0cac5dc6253e3845e21d1a91586c95cfe7fae9559d4dd9f1e948e"
+    }
+   },
+   "reason": "After the film remake check: the line on what would be measured with real reps no longer repeats a phrase from Nash's posting; it keeps meetings per brief and the reps' clicks.",
+   "moved": "No group or score moved.",
+   "previous": "5f5ed8f31e7cd617c246ecf7094d10454cb11c1c005b190041d6725cf112def0"
   }
  ],
  "reworded": "11/22/2026: the descriptions in this log were reworded once, to take out internal names and build wording; every fingerprint, date and the order of entries are unchanged, and the chain was computed again over the reworded entries."

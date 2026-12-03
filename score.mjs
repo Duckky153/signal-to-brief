@@ -171,7 +171,7 @@ const out = {
   plain: [
     `${scored.length} postings is a small set, so I left these as counts. I chose the companies and the title words.`,
     "Not tested: whether delivery hiring leads to buying. Only won and lost deals can test that.",
-    "With real reps, I'd track meetings per brief and cost per account worked, and use their Worked it and Not a fit clicks to tune the rules.",
+    "With real reps, I'd track meetings per brief, and use their Worked it and Not a fit clicks to tune the rules.",
   ],
   // Version 2 was written after version 1's results: the first row's counts, split by whether a posting was also in version 1.
   split: model && v1Ids.size ? (() => {

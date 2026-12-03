@@ -16,16 +16,18 @@ The companies, job titles, places, dates and quoted lines are real, from public 
 
 ## What's on the page
 
-- **The four cards at the top:** 21 companies with a delivery-type job title, out of 71 boards. 8 are Brief ready, 4 need a person, 9 are skipped. Click a group card to see its companies.
-- **A company's brief:** click Open on any row. You'll see the reason first. Then the brief, where each line has a tag:
-  - QUOTED: words from the company's own posting, shown exactly, with the posting's date and a link. When the line comes from a different posting than the job the row is about, it says which.
-  - AI PICK: the line the AI chose as proof that the company runs deliveries.
-  - COUNTED: a count made by plain code from the board.
-  - OLD: a job whose newest posting is more than 90 days old.
-  - NOT KNOWN: what this prototype can't see, such as company size (the line gives the board's open postings as a rough guide) or whether the company is already a customer.
-- **First message:** notes for a rep, not an email: who to contact (the person named in the posting's reporting line when it has one), the reason to reach out (the new posting itself), one question tied to the hire and to any tools the posting names (delivery or dispatch software gets its own question), and what not to assume. Under each reason, a line says where the hire fits Nash, which is my reading of Nash's public product pages. On a Needs a person company with a job that could be worked, the notes say "if a person decides it is fine". Copy the notes copies them with the company and the posting link. Nothing is sent.
-- **Your call:** buttons a rep can press, such as Worked it or Not a fit, with a reason. The choice is kept only in your browser. In real use, these choices are the labels that would correct the rules.
-- **How it was tested:** the scores, the AI's two questions, how each company is sorted, every disagreement between the answer key and the second AI, and every change made after the rules were frozen.
+- **The headline:** 21 companies with a delivery-type job title, and 8 with a brief ready.
+- **Three tabs:** Brief ready, Needs a person and Skipped. Each tab lists its companies, with the job opening and why the company is there.
+- **A company's brief:** click any row. You'll see the reason first, then a line on where Nash might come in, which is my reading of Nash's public product pages. Then:
+  - **Notes for a rep:** notes, not an email. Who to contact (the person named in the posting's reporting line when it has one), the reason to reach out (the new posting itself, with its link), one question tied to the hire and to any tools the posting names (delivery or dispatch software gets its own question), and what not to assume. On a Needs a person company with a job that could be worked, the notes carry the line "Use these only after a person clears it." Copy the notes copies them with the company and the posting link. Nothing is sent.
+  - **The brief:** each line has a tag.
+    - Quote: words from the company's own posting, shown exactly, with the posting's date and a link. When the line comes from a different posting than the job the row is about, it says which. The first quote is the line the AI picked as proof that the company runs delivery or field work, and the line says so.
+    - Count: a count made by plain code from the board.
+    - Old: a job whose newest posting is more than 90 days old.
+    - A line that starts "Not known:" says what this prototype can't see, such as company size (the line gives the board's open postings as a rough guide) or whether the company is already a customer.
+  - **Your call:** buttons a rep can press, such as Worked it or Not a fit, with a reason. The choice is kept only in your browser. In real use, these choices are the labels that would correct the rules.
+  - **How this was decided:** the steps that put the company in its group.
+- **How it was tested:** the scores, the AI's two questions, how each company is sorted, every disagreement between the answer key and the second AI, and the changes after the rules were frozen that moved a score, with a link to the full log.
 
 ![A brief on a laptop](screenshots/panel-brief-ready-desktop.png)
 
@@ -56,12 +58,12 @@ Version 2 was written after version 1's results were seen, and 53 of its 78 test
 - **The answer key:** written from one written rules file (`data/LABEL-RULES.md`, version 3) by AI helpers that saw only the rules and the postings, before version 2's test run. The model had read 53 of these postings in version 1's run; no key writer saw a model answer. No person labeled the postings.
 - **A second labeling:** a second AI, from a different company, labeled all 78 without seeing the key. The two agreed on 76 of 78 for question 1 and 74 of 78 for question 2. Of the 6 disagreements, the written rules settled 2; on the other 4 the rules were unclear, and the key's answer was kept. Where an unsettled answer could change a score, that posting is left out of that score; I added that to the scorer after version 1's run, as my plan for the scoring called for, and the page shows the counts on all 78 beside it. All 6 disagreements are listed on the page.
 - **Practice:** the questions were tested on 30 practice postings from other companies, drawn again for version 2, never shown or scored. Question 1 was reworded once, to use the rules' own words for carriers and to say carrying passengers is not delivering goods. With that wording, question 1 sat exactly at two of my limits: sure but wrong on 3 of 30, and changed on 3 of 30 when the answer options were put in reverse order. Every wrong answer was on a shipping posting.
-- **Frozen first:** the postings, the rules, the questions, the thresholds, the key, the sorting code and the scorer were fingerprinted before the one test run. The fingerprints and every later change, with its reason and which way it moved each count, are in `site/data/lock.json` and on the page. A test checks that each logged change follows the one before.
+- **Frozen first:** the postings, the rules, the questions, the thresholds, the key, the sorting code and the scorer were fingerprinted before the one test run. The fingerprints and every later change, with its reason and which way it moved each count, are in `site/data/lock.json`; the page lists the changes that moved a score and links to the full log. A test checks that each logged change follows the one before.
 - **Is this delivery, dispatch or fleet work at a company that runs it?** Counted on 77 of the 78 (1 left out as above). The AI: 73 match the key, 0 missed, 0 false alarms, 4 unsure. A plain title rule with no AI: 69 match, 3 missed, 4 false alarms, 1 unsure. Always giving the common answer: 67 match, 10 false alarms. Counting all 78: the AI 74 / 0 / 0 / 4, the title rule 70 / 3 / 4 / 1. The title rule was written while planning with every title in view, which favors the rule; for version 2 it treats the new title words like "delivery", except that an analyst title counts as not delivery work and a field technician counts as delivery work unless the department is technical.
 - **The quote it picked:** where the key says yes and lists the lines that would prove it (2 left out as above), 70 were good proof, none was wrong, and on 2 it picked no line. The key's lists are generous, which makes this easier to pass.
 - **The groups:** with the model, 8 / 4 / 9. With the answer key in place of the model, 8 / 3 / 10. The page lists where they differ and why.
 - **Limits:** 78 postings from 21 companies is a small set. These are counts, not rates. I chose the companies and the title words. Two different titles for the same job count as two jobs, and a job's older copies are counted anywhere at the company. Whether delivery hiring leads to buying is not tested here; only won and lost deals can test that. Not built: finding people, sending, replies, learning from outcomes.
-- **What I would measure with real reps:** briefs worked, meetings per brief worked, and cost per account worked. The Your call choices would be the labels that correct the rules.
+- **What I would measure with real reps:** briefs worked and meetings per brief. The Your call choices would be the labels that correct the rules.
 - **Cost:** version 2's test run was 78 calls and cost about $0.0092, from token counts at TypeSafe's listed price. Both versions with all practice runs: 603 calls, about $0.080.
 
 ## Run it on your own computer
